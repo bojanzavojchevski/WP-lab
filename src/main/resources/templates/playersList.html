@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -53,7 +52,11 @@
 <section>
   <h2>Select player:</h2>
 
-  <form action="/teamDetails" method="POST">
+  <p>
+    <a th:if="${!availableOnly}" th:href="|${routePrefix}/players?teamId=${team.id}&amp;availableOnly=true|">Show available players only</a>
+    <a th:if="${availableOnly}" th:href="|${routePrefix}/players?teamId=${team.id}&amp;availableOnly=false|">Show all players</a>
+  </p>
+  <form th:action="|${routePrefix}/teamDetails|" method="POST">
 
     <input type="hidden"
            name="teamId"
@@ -62,13 +65,13 @@
     <label th:each="player : ${players}">
       <input type="radio"
              name="playerId"
-             th:value="${player.playerId}"
-             required>
+             th:value="${player.playerId}">
 
       <span th:text="|${player.firstName} ${player.lastName} (#${player.jerseyNumber}, ${player.position})|"></span>
       <br/>
     </label>
 
+    <p th:if="${#lists.isEmpty(players)}">No available players.</p>
     <br/>
     <input type="submit" value="Add player">
   </form>
@@ -88,8 +91,13 @@
       <td><b>City</b></td>
       <td th:text="${team.city}"></td>
     </tr>
+    <tr>
+      <td><b>League</b></td>
+      <td th:text="${team.league.name}"></td>
+    </tr>
   </table>
 </aside>
 
+<p style="clear: both;"><a th:href="|${routePrefix}/teams|">Back to teams</a></p>
 </body>
 </html>

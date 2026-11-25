@@ -37,4 +37,8 @@ public class InMemoryTeamRepository implements TeamRepository
         DataHolder.teams.add(team);
         return team;
     }
+    @Override
+    public void deleteById(Long id) {
+        DataHolder.teams.removeIf(team -> team.getId().equals(id));
+    }
 }

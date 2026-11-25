@@ -3,36 +3,36 @@
 <head>
     <meta charset="utf-8">
     <title>Team Manager - Choose a Team</title>
-    <style type="text/css">
-        body {
-            width: 800px;
-            margin: auto;
-            font-family: Arial, sans-serif;
-        }
-        h1 {
-            color: #333;
-        }
+    <style>
+        body { width: 800px; margin: auto; font-family: Arial, sans-serif; }
+        h1 { color: #333; }
+        .error { color: red; }
+        .team-row { display: flex; align-items: center; gap: 12px; padding: 6px 0; }
+        .team-row label { flex: 1; }
+        .team-row form { margin: 0; }
     </style>
 </head>
 <body>
-<header>
-    <h1>Welcome to the Team Manager</h1>
-</header>
+<header><h1>Welcome to the Team Manager</h1></header>
 <main>
+    <p class="error" th:if="${errorMessage != null}" th:text="${errorMessage}"></p>
     <h2>Choose a team:</h2>
-    <form action="/players" method="GET">
-        <label th:each="team : ${teams}">
-            <input type="radio"
-                   name="teamId"
-                   th:value="${team.id}"
-                   required>
+    <p><a href="/teams/team-form">Add new team</a></p>
 
-            <span th:text="|Name: ${team.name}, City: ${team.city}, Players: ${team.players.size()}|"></span>
-            <br/>
+    <form id="selectTeamForm" th:action="|${routePrefix}/players|" method="GET"></form>
+
+    <div class="team-row" th:each="team : ${teams}">
+        <label>
+            <input type="radio" name="teamId" form="selectTeamForm" th:value="${team.id}" required>
+            <span th:text="|Name: ${team.name}, City: ${team.city}, League: ${team.league.name}, Players: ${team.players.size()}|"></span>
         </label>
-
-        <input type="submit" value="Submit">
-    </form>
+        <a th:href="|/teams/team-form/${team.id}|">Edit</a>
+        <form th:action="|/teams/delete/${team.id}|" method="POST">
+            <button type="submit">Delete</button>
+        </form>
+    </div>
+    <p th:if="${#lists.isEmpty(teams)}">No teams yet.</p>
+    <button type="submit" form="selectTeamForm" th:disabled="${#lists.isEmpty(teams)}">Submit</button>
 </main>
 </body>
 </html>

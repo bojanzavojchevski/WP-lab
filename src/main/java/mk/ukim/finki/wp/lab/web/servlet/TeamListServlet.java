@@ -13,7 +13,7 @@ import org.thymeleaf.spring6.SpringTemplateEngine;
 
 import java.io.IOException;
 
-@WebServlet("/teams")
+@WebServlet("/servlet/teams")
 public class TeamListServlet extends HttpServlet {
 
     @Autowired
@@ -37,6 +37,8 @@ public class TeamListServlet extends HttpServlet {
 
         Context context = new Context();
         context.setVariable("teams", teamService.listTeams());
+        context.setVariable("routePrefix", "/servlet");
+        context.setVariable("errorMessage", req.getParameter("errorMessage"));
 
         resp.setContentType("text/html;charset=UTF-8");
         templateEngine.process("listTeams", context, resp.getWriter());

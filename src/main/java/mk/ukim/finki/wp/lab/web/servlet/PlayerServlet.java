@@ -16,7 +16,7 @@ import org.thymeleaf.spring6.SpringTemplateEngine;
 
 import java.io.IOException;
 
-@WebServlet("/players")
+@WebServlet("/servlet/players")
 public class PlayerServlet extends HttpServlet {
 
     @Autowired
@@ -44,7 +44,7 @@ public class PlayerServlet extends HttpServlet {
         String teamIdParam = req.getParameter("teamId");
 
         if (teamIdParam == null || teamIdParam.isBlank()) {
-            resp.sendRedirect(req.getContextPath() + "/teams");
+            resp.sendRedirect(req.getContextPath() + "/servlet/teams");
             return;
         }
 
@@ -54,13 +54,16 @@ public class PlayerServlet extends HttpServlet {
             Long teamId = Long.parseLong(teamIdParam);
             team = teamService.findById(teamId);
         } catch (IllegalArgumentException e) {
-            resp.sendRedirect(req.getContextPath() + "/teams");
+            resp.sendRedirect(req.getContextPath() + "/servlet/teams");
             return;
         }
 
         Context context = new Context();
         context.setVariable("team", team);
-        context.setVariable("players", playerService.listPlayers());
+        boolean availableOnly = !"false".equals(req.getParameter("availableOnly"));
+        context.setVariable("players", availableOnly ? playerService.listAvailablePlayers() : playerService.listPlayers());
+        context.setVariable("availableOnly", availableOnly);
+        context.setVariable("routePrefix", "/servlet");
         context.setVariable("errorMessage", req.getParameter("errorMessage"));
 
         resp.setContentType("text/html;charset=UTF-8");

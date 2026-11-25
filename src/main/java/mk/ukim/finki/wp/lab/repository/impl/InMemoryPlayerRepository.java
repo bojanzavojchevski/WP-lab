@@ -17,7 +17,8 @@ public class InMemoryPlayerRepository implements PlayerRepository {
     }
 
     @Override
-    public Optional<Player> findByPlayerId(String playerId) {
+    public Optional<Player> findByPlayerId(String playerId)
+    {
         return DataHolder.players.stream().filter(p -> p.getPlayerId().equals(playerId)).findFirst();
     }
 }

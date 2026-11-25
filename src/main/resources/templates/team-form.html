@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title>Team form</title>
+    <style>
+        body { width: 800px; margin: auto; font-family: Arial, sans-serif; }
+        label { display: block; margin-top: 12px; }
+        button { margin-top: 16px; }
+    </style>
+</head>
+<body>
+<h1 th:text="${team != null ? 'Edit team' : 'Add new team'}">Team form</h1>
+<form th:action="${team != null ? '/teams/edit/' + team.id : '/teams/add'}" method="POST">
+    <label for="name">Name</label>
+    <input id="name" type="text" name="name" th:value="${team != null ? team.name : ''}" required>
+
+    <label for="city">City</label>
+    <input id="city" type="text" name="city" th:value="${team != null ? team.city : ''}" required>
+
+    <label for="leagueId">League</label>
+    <select id="leagueId" name="leagueId" required>
+        <option value="" disabled th:selected="${team == null}">Select a league</option>
+        <option th:each="league : ${leagues}"
+                th:value="${league.id}"
+                th:text="${league.name}"
+                th:selected="${team != null and team.league != null and team.league.id == league.id}">
+        </option>
+    </select>
+    <br>
+    <button type="submit">Save</button>
+    <a href="/teams">Cancel</a>
+</form>
+</body>
+</html>

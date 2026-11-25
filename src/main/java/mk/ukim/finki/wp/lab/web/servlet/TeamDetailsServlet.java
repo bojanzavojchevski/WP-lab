@@ -17,7 +17,7 @@ import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
-@WebServlet("/teamDetails")
+@WebServlet("/servlet/teamDetails")
 public class TeamDetailsServlet extends HttpServlet {
 
     @Autowired
@@ -47,7 +47,7 @@ public class TeamDetailsServlet extends HttpServlet {
         try {
             teamId = Long.parseLong(teamIdParam);
         } catch (NumberFormatException e) {
-            resp.sendRedirect(req.getContextPath() + "/teams");
+            resp.sendRedirect(req.getContextPath() + "/servlet/teams");
             return;
         }
 
@@ -56,7 +56,7 @@ public class TeamDetailsServlet extends HttpServlet {
 
             // Successful addition: POST-Redirect-GET
             resp.sendRedirect(req.getContextPath()
-                    + "/teamDetails?teamId=" + teamId);
+                    + "/servlet/teamDetails?teamId=" + teamId);
 
         } catch (IllegalArgumentException e) {
 
@@ -66,7 +66,7 @@ public class TeamDetailsServlet extends HttpServlet {
             );
 
             resp.sendRedirect(req.getContextPath()
-                    + "/players?teamId=" + teamId
+                    + "/servlet/players?teamId=" + teamId
                     + "&errorMessage=" + errorMessage);
         }
     }
@@ -79,7 +79,7 @@ public class TeamDetailsServlet extends HttpServlet {
         String teamIdParam = req.getParameter("teamId");
 
         if (teamIdParam == null || teamIdParam.isBlank()) {
-            resp.sendRedirect(req.getContextPath() + "/teams");
+            resp.sendRedirect(req.getContextPath() + "/servlet/teams");
             return;
         }
 
@@ -89,12 +89,13 @@ public class TeamDetailsServlet extends HttpServlet {
             Long teamId = Long.parseLong(teamIdParam);
             team = teamService.findById(teamId);
         } catch (IllegalArgumentException e) {
-            resp.sendRedirect(req.getContextPath() + "/teams");
+            resp.sendRedirect(req.getContextPath() + "/servlet/teams");
             return;
         }
 
         Context context = new Context();
         context.setVariable("team", team);
+        context.setVariable("routePrefix", "/servlet");
 
         resp.setContentType("text/html;charset=UTF-8");
         templateEngine.process("teamDetails", context, resp.getWriter());
