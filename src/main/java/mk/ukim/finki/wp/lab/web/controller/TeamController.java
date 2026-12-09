@@ -29,8 +29,12 @@ public class TeamController {
     }
 
     @GetMapping("/teams")
-    public String getTeamsPage(@RequestParam(required = false) String errorMessage, Model model) {
-        model.addAttribute("teams", teamService.listTeams());
+    public String getTeamsPage(@RequestParam(required = false) String errorMessage,
+                               @RequestParam(required = false) Long leagueId, Model model) {
+        model.addAttribute("teams", leagueId == null ? teamService.listTeams()
+                : teamService.findAllByLeague(leagueId));
+        model.addAttribute("leagues", leagueService.listLeagues());
+        model.addAttribute("leagueId", leagueId);
         model.addAttribute("errorMessage", errorMessage);
         model.addAttribute("routePrefix", "");
         return "listTeams";
@@ -64,6 +68,12 @@ public class TeamController {
     @PostMapping("/teams/delete/{id}")
     public String deleteTeam(@PathVariable Long id) {
         teamService.deleteById(id);
+        return "redirect:/teams";
+    }
+
+    @PostMapping("/leagues/delete/{id}")
+    public String deleteLeague(@PathVariable Long id) {
+        leagueService.deleteById(id);
         return "redirect:/teams";
     }
 

@@ -1,12 +1,11 @@
 package mk.ukim.finki.wp.lab.repository;
 
 import mk.ukim.finki.wp.lab.model.Player;
-
+import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 import java.util.Optional;
 
-public interface PlayerRepository
-{
-    List<Player> findAll();
-    Optional<Player> findByPlayerId(String playerId);
+public interface PlayerRepository extends JpaRepository<Player, Long> {
+    Optional<Player> findByPlayerId(Long playerId);
+    List<Player> findAllByTeamIsNull();
 }

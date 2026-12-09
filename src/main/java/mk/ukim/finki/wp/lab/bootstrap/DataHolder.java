@@ -4,46 +4,64 @@ import jakarta.annotation.PostConstruct;
 import mk.ukim.finki.wp.lab.model.League;
 import mk.ukim.finki.wp.lab.model.Player;
 import mk.ukim.finki.wp.lab.model.Team;
+import mk.ukim.finki.wp.lab.repository.LeagueRepository;
+import mk.ukim.finki.wp.lab.repository.TeamRepository;
+import mk.ukim.finki.wp.lab.repository.PlayerRepository;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
-
-import java.util.ArrayList;
 import java.util.List;
 
 @Component
-public class DataHolder
-{
-    public static List<Team> teams = null;
-    public static List<Player> players = null;
-    public static List<League> leagues = null;
+public class DataHolder {
+    private final LeagueRepository leagueRepository;
+    private final TeamRepository teamRepository;
+    private final PlayerRepository playerRepository;
+
+    public DataHolder(LeagueRepository leagueRepository, TeamRepository teamRepository,
+                      PlayerRepository playerRepository) {
+        this.leagueRepository = leagueRepository;
+        this.teamRepository = teamRepository;
+        this.playerRepository = playerRepository;
+    }
 
     @PostConstruct
-    public void init()
-    {
-        teams = new ArrayList<>();
-        players = new ArrayList<>();
-        leagues = new ArrayList<>();
+    public void init() {
+        if (leagueRepository.count() == 0) {
+            leagueRepository.saveAll(List.of(
+                    new League("Macedonian First League", "North Macedonia", "First Football League"),
+                    new League("Balkan League", "International", "Regional Football League"),
+                    new League("European League", "International", "European Football League")
+            ));
+        }
 
-        leagues.add(new League(1L, "Macedonian First League", "North Macedonia", "First Football League"));
-        leagues.add(new League(2L, "Balkan League", "International", "Regional Football League"));
+        if (teamRepository.count() == 0) {
+            List<League> leagues = leagueRepository.findAll(Sort.by("id"));
+            League first = leagues.stream().filter(l -> l.getName().equals("Macedonian First League"))
+                    .findFirst().orElse(leagues.getFirst());
+            League second = leagues.stream().filter(l -> l.getName().equals("Balkan League"))
+                    .findFirst().orElse(leagues.size() > 1 ? leagues.get(1) : first);
+            teamRepository.saveAll(List.of(
+                    new Team("Skopje Eagles", "Skopje", first),
+                    new Team("Ohrid Wolves", "Ohrid", second),
+                    new Team("Bitola Lions", "Bitola", first),
+                    new Team("Tetovo Tigers", "Tetovo", second),
+                    new Team("Prilep Falcons", "Prilep", first)
+            ));
+        }
 
-        teams.add(new Team(1L, "Skopje Eagles", "Skopje", new ArrayList<>(), leagues.get(0)));
-        teams.add(new Team(2L, "Ohrid Wolves", "Ohrid", new ArrayList<>(), leagues.get(1)));
-        teams.add(new Team(3L, "Bitola Lions", "Bitola", new ArrayList<>(), leagues.get(0)));
-        teams.add(new Team(4L, "Tetovo Tigers", "Tetovo", new ArrayList<>(), leagues.get(1)));
-        teams.add(new Team(5L, "Prilep Falcons", "Prilep", new ArrayList<>(), leagues.get(0)));
-
-
-        players.add(new Player("P1", "Marko", "Ilievski", "Midfielder", 10));
-        players.add(new Player("P2", "Stefan", "Trajkov", "Goalkeeper", 1));
-        players.add(new Player("P3", "Ana", "Petreska", "Forward", 9));
-        players.add(new Player("P4", "David", "Stojanov", "Defender", 4));
-        players.add(new Player("P5", "Filip", "Nikolov", "Midfielder", 8));
-        players.add(new Player("P6", "Martin", "Ristovski", "Forward", 10));
-        players.add(new Player("P7", "Elena", "Georgieva", "Defender", 5));
-        players.add(new Player("P8", "Luka", "Dimitrievski", "Goalkeeper", 1));
-        players.add(new Player("P9", "Sara", "Jovanovska", "Midfielder", 7));
-        players.add(new Player("P10", "Petar", "Angelov", "Forward", 11));
-
-
+        if (playerRepository.count() == 0) {
+            playerRepository.saveAll(List.of(
+                    new Player("Marko", "Ilievski", "Midfielder", 10),
+                    new Player("Stefan", "Trajkov", "Goalkeeper", 1),
+                    new Player("Ana", "Petreska", "Forward", 9),
+                    new Player("David", "Stojanov", "Defender", 4),
+                    new Player("Filip", "Nikolov", "Midfielder", 8),
+                    new Player("Martin", "Ristovski", "Forward", 10),
+                    new Player("Elena", "Georgieva", "Defender", 5),
+                    new Player("Luka", "Dimitrievski", "Goalkeeper", 1),
+                    new Player("Sara", "Jovanovska", "Midfielder", 7),
+                    new Player("Petar", "Angelov", "Forward", 11)
+            ));
+        }
     }
 }

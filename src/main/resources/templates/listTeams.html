@@ -16,6 +16,26 @@
 <header><h1>Welcome to the Team Manager</h1></header>
 <main>
     <p class="error" th:if="${errorMessage != null}" th:text="${errorMessage}"></p>
+    <h2>Leagues:</h2>
+    <div class="team-row" th:each="league : ${leagues}">
+        <span th:text="${league.name}"></span>
+        <form th:action="|/leagues/delete/${league.id}|" method="POST">
+            <button type="submit">Delete</button>
+        </form>
+    </div>
+    <p th:if="${#lists.isEmpty(leagues)}">No leagues yet.</p>
+
+    <form th:action="|${routePrefix}/teams|" method="GET">
+        <label for="leagueFilter">Filter by league:</label>
+        <select id="leagueFilter" name="leagueId">
+            <option value="" th:selected="${leagueId == null}">All leagues</option>
+            <option th:each="league : ${leagues}"
+                    th:value="${league.id}" th:text="${league.name}"
+                    th:selected="${leagueId != null and leagueId == league.id}"></option>
+        </select>
+        <button type="submit">Filter</button>
+    </form>
+
     <h2>Choose a team:</h2>
     <p><a href="/teams/team-form">Add new team</a></p>
 

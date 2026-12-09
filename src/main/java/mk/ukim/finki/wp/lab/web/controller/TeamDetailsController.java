@@ -22,7 +22,7 @@ public class TeamDetailsController {
 
     @PostMapping("/teamDetails")
     public String addPlayerToTeam(@RequestParam(required = false) Long teamId,
-                                  @RequestParam(required = false) String playerId) {
+                                  @RequestParam(required = false) Long playerId) {
         if (teamId == null) {
             return "redirect:/teams";
         }

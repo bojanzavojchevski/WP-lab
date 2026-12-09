@@ -8,25 +8,22 @@ import mk.ukim.finki.wp.lab.repository.PlayerRepository;
 import mk.ukim.finki.wp.lab.repository.TeamRepository;
 import mk.ukim.finki.wp.lab.service.TeamService;
 import org.springframework.stereotype.Service;
-
-import java.util.ArrayList;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
-public class TeamServiceImpl implements TeamService
-{
+@Transactional(readOnly = true)
+public class TeamServiceImpl implements TeamService {
     private final TeamRepository teamRepository;
     private final PlayerRepository playerRepository;
     private final LeagueRepository leagueRepository;
 
     public TeamServiceImpl(TeamRepository teamRepository, PlayerRepository playerRepository,
-                           LeagueRepository leagueRepository)
-    {
+                           LeagueRepository leagueRepository) {
         this.teamRepository = teamRepository;
         this.playerRepository = playerRepository;
         this.leagueRepository = leagueRepository;
     }
-
 
     @Override
     public List<Team> listTeams() {
@@ -34,70 +31,59 @@ public class TeamServiceImpl implements TeamService
     }
 
     @Override
+    public List<Team> findAllByLeague(Long leagueId) {
+        return teamRepository.findAllByLeague_Id(leagueId);
+    }
+
+    @Override
     public Team findById(Long id) {
+        if (id == null) {
+            throw new IllegalArgumentException("Team not found");
+        }
         return teamRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Team not found"));
     }
 
     @Override
-    public Team addPlayerToTeam(Long teamId, String playerId)
-    {
-        Team team = teamRepository.findById(teamId)
-                .orElseThrow(() -> new IllegalArgumentException("Team not found"));
-
-        if (playerId == null || playerId.isBlank()) {
+    @Transactional
+    public Team addPlayerToTeam(Long teamId, Long playerId) {
+        Team team = findById(teamId);
+        if (playerId == null) {
             throw new IllegalArgumentException("Player not selected");
         }
-
         Player player = playerRepository.findByPlayerId(playerId)
                 .orElseThrow(() -> new IllegalArgumentException("Player not found"));
 
-
-        for (Team existingTeam : teamRepository.findAll())
-        {
-            boolean alreadyExists = existingTeam.getPlayers()
-                    .stream()
-                    .anyMatch(p -> p.getPlayerId().equals(playerId));
-
-            if(alreadyExists)
-            {
-                throw new IllegalArgumentException("Player already plays for " + existingTeam.getName());
-            }
+        if (player.getTeam() != null) {
+            throw new IllegalArgumentException("Player already plays for " + player.getTeam().getName());
+        }
+        boolean jerseyTaken = team.getPlayers().stream()
+                .anyMatch(p -> p.getJerseyNumber() == player.getJerseyNumber());
+        if (jerseyTaken) {
+            throw new IllegalArgumentException("Jersey number " + player.getJerseyNumber()
+                    + " is already taken in this team");
         }
 
-        boolean jerseyTaken = team.getPlayers().stream().anyMatch(p -> p.getJerseyNumber() == player.getJerseyNumber());
-
-        if (jerseyTaken)
-        {
-            throw new IllegalArgumentException("Jersey number " + player.getJerseyNumber() + " is already taken in this team");
-        }
-
+        player.setTeam(team);
         team.getPlayers().add(player);
-
+        playerRepository.save(player);
         return teamRepository.save(team);
     }
 
     @Override
+    @Transactional
     public Team create(String name, String city, Long leagueId) {
         validateTeamFields(name, city);
         League league = findLeague(leagueId);
-
-        Long id = teamRepository.findAll().stream()
-                .mapToLong(Team::getId)
-                .max()
-                .orElse(0L) + 1;
-
-        Team team = new Team(id, name.trim(), city.trim(), new ArrayList<>(), league);
-        return teamRepository.save(team);
+        return teamRepository.save(new Team(name.trim(), city.trim(), league));
     }
 
     @Override
+    @Transactional
     public Team update(Long id, String name, String city, Long leagueId) {
         Team team = findById(id);
         validateTeamFields(name, city);
         League league = findLeague(leagueId);
-
-        // Only update these fields; keep the ID and existing players.
         team.setName(name.trim());
         team.setCity(city.trim());
         team.setLeague(league);
@@ -105,8 +91,19 @@ public class TeamServiceImpl implements TeamService
     }
 
     @Override
+    @Transactional
     public void deleteById(Long id) {
-        teamRepository.deleteById(id);
+        Team team = teamRepository.findById(id).orElse(null);
+        if (team == null) {
+            return;
+        }
+        for (Player player : team.getPlayers()) {
+            player.setTeam(null);
+        }
+        playerRepository.saveAll(team.getPlayers());
+        team.getPlayers().clear();
+        playerRepository.flush();
+        teamRepository.delete(team);
     }
 
     private void validateTeamFields(String name, String city) {
@@ -119,6 +116,9 @@ public class TeamServiceImpl implements TeamService
     }
 
     private League findLeague(Long leagueId) {
+        if (leagueId == null) {
+            throw new IllegalArgumentException("League not found");
+        }
         return leagueRepository.findById(leagueId)
                 .orElseThrow(() -> new IllegalArgumentException("League not found"));
     }

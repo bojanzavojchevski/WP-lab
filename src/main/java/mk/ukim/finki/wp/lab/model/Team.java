@@ -1,17 +1,34 @@
 package mk.ukim.finki.wp.lab.model;
 
-import lombok.AllArgsConstructor;
-import lombok.Data;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.NoArgsConstructor;
+import java.util.ArrayList;
 import java.util.List;
 
-@Data
-@AllArgsConstructor
-public class Team
-{
+@Entity
+@Table(name = "teams")
+@Getter
+@Setter
+@NoArgsConstructor
+public class Team {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String name;
     private String city;
-    private List<Player> players;
+
+    @OneToMany(mappedBy = "team")
+    private List<Player> players = new ArrayList<>();
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "league_id", nullable = false)
     private League league;
 
+    public Team(String name, String city, League league) {
+        this.name = name;
+        this.city = city;
+        this.league = league;
+    }
 }

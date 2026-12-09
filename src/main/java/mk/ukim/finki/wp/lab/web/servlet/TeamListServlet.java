@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import mk.ukim.finki.wp.lab.service.TeamService;
+import mk.ukim.finki.wp.lab.service.LeagueService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.context.support.SpringBeanAutowiringSupport;
 import org.thymeleaf.context.Context;
@@ -18,6 +19,9 @@ public class TeamListServlet extends HttpServlet {
 
     @Autowired
     private TeamService teamService;
+
+    @Autowired
+    private LeagueService leagueService;
 
     @Autowired
     private SpringTemplateEngine templateEngine;
@@ -35,8 +39,21 @@ public class TeamListServlet extends HttpServlet {
                          HttpServletResponse resp)
             throws ServletException, IOException {
 
+        Long leagueId = null;
+        String leagueIdParam = req.getParameter("leagueId");
+        try {
+            if (leagueIdParam != null && !leagueIdParam.isBlank()) {
+                leagueId = Long.valueOf(leagueIdParam);
+            }
+        } catch (NumberFormatException e) {
+            resp.sendRedirect(req.getContextPath() + "/servlet/teams?errorMessage=Invalid+league+ID");
+            return;
+        }
         Context context = new Context();
-        context.setVariable("teams", teamService.listTeams());
+        context.setVariable("teams", leagueId == null ? teamService.listTeams()
+                : teamService.findAllByLeague(leagueId));
+        context.setVariable("leagues", leagueService.listLeagues());
+        context.setVariable("leagueId", leagueId);
         context.setVariable("routePrefix", "/servlet");
         context.setVariable("errorMessage", req.getParameter("errorMessage"));
 

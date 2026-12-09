@@ -40,7 +40,7 @@ public class TeamDetailsServlet extends HttpServlet {
             throws ServletException, IOException {
 
         String teamIdParam = req.getParameter("teamId");
-        String playerId = req.getParameter("playerId");
+        String playerIdParam = req.getParameter("playerId");
 
         Long teamId;
 
@@ -52,9 +52,10 @@ public class TeamDetailsServlet extends HttpServlet {
         }
 
         try {
+            Long playerId = playerIdParam == null || playerIdParam.isBlank()
+                    ? null : Long.valueOf(playerIdParam);
             teamService.addPlayerToTeam(teamId, playerId);
 
-            // Successful addition: POST-Redirect-GET
             resp.sendRedirect(req.getContextPath()
                     + "/servlet/teamDetails?teamId=" + teamId);
 
