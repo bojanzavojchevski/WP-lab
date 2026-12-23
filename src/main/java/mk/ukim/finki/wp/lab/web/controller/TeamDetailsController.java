@@ -1,5 +1,7 @@
 package mk.ukim.finki.wp.lab.web.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.security.access.AccessDeniedException;
 import mk.ukim.finki.wp.lab.model.Team;
 import mk.ukim.finki.wp.lab.service.TeamService;
 import org.springframework.stereotype.Controller;
@@ -22,9 +24,12 @@ public class TeamDetailsController {
 
     @PostMapping("/teamDetails")
     public String addPlayerToTeam(@RequestParam(required = false) Long teamId,
-                                  @RequestParam(required = false) Long playerId) {
+                                  @RequestParam(required = false) Long playerId, HttpServletRequest request) {
         if (teamId == null) {
             return "redirect:/teams";
+        }
+        if (!teamService.canEdit(teamId, request.getRemoteUser(), request.isUserInRole("ADMIN"))) {
+            throw new AccessDeniedException("You cannot add players to this team");
         }
         try {
             teamService.addPlayerToTeam(teamId, playerId);
@@ -36,7 +41,7 @@ public class TeamDetailsController {
     }
 
     @GetMapping("/teamDetails")
-    public String getTeamDetailsPage(@RequestParam(required = false) Long teamId, Model model) {
+    public String getTeamDetailsPage(@RequestParam(required = false) Long teamId, HttpServletRequest request, Model model) {
         if (teamId == null) {
             return "redirect:/teams";
         }
@@ -47,7 +52,8 @@ public class TeamDetailsController {
             return "redirect:/teams";
         }
         model.addAttribute("team", team);
-        model.addAttribute("routePrefix", "");
+        model.addAttribute("canEdit", (request.isUserInRole("ADMIN") || request.isUserInRole("MANAGER"))
+                && teamService.canEdit(teamId, request.getRemoteUser(), request.isUserInRole("ADMIN")));
         return "teamDetails";
     }
 

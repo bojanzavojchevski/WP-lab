@@ -1,5 +1,7 @@
 package mk.ukim.finki.wp.lab.web.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.security.access.AccessDeniedException;
 import mk.ukim.finki.wp.lab.model.Team;
 import mk.ukim.finki.wp.lab.service.PlayerService;
 import mk.ukim.finki.wp.lab.service.TeamService;
@@ -24,9 +26,12 @@ public class PlayerController {
     public String getPlayersPage(@RequestParam(required = false) Long teamId,
                                  @RequestParam(required = false) String errorMessage,
                                  @RequestParam(defaultValue = "false") boolean availableOnly,
-                                 Model model) {
+                                 HttpServletRequest request, Model model) {
         if (teamId == null) {
             return "redirect:/teams";
+        }
+        if (!teamService.canEdit(teamId, request.getRemoteUser(), request.isUserInRole("ADMIN"))) {
+            throw new AccessDeniedException("You cannot add players to this team");
         }
         Team team;
         try {

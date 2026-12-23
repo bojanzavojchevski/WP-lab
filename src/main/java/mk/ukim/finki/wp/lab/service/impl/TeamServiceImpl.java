@@ -4,6 +4,7 @@ import mk.ukim.finki.wp.lab.model.League;
 import mk.ukim.finki.wp.lab.model.Player;
 import mk.ukim.finki.wp.lab.model.Team;
 import mk.ukim.finki.wp.lab.repository.LeagueRepository;
+import mk.ukim.finki.wp.lab.repository.FavoriteTeamRepository;
 import mk.ukim.finki.wp.lab.repository.PlayerRepository;
 import mk.ukim.finki.wp.lab.repository.TeamRepository;
 import mk.ukim.finki.wp.lab.service.TeamService;
@@ -17,12 +18,14 @@ public class TeamServiceImpl implements TeamService {
     private final TeamRepository teamRepository;
     private final PlayerRepository playerRepository;
     private final LeagueRepository leagueRepository;
+    private final FavoriteTeamRepository favoriteTeamRepository;
 
     public TeamServiceImpl(TeamRepository teamRepository, PlayerRepository playerRepository,
-                           LeagueRepository leagueRepository) {
+                           LeagueRepository leagueRepository, FavoriteTeamRepository favoriteTeamRepository) {
         this.teamRepository = teamRepository;
         this.playerRepository = playerRepository;
         this.leagueRepository = leagueRepository;
+        this.favoriteTeamRepository = favoriteTeamRepository;
     }
 
     @Override
@@ -33,6 +36,24 @@ public class TeamServiceImpl implements TeamService {
     @Override
     public List<Team> findAllByLeague(Long leagueId) {
         return teamRepository.findAllByLeague_Id(leagueId);
+    }
+
+    @Override
+    public List<Team> findAllByManagerUsername(String username) {
+        return teamRepository.findAllByLeague_ManagerUsername(username);
+    }
+
+    @Override
+    public boolean canEdit(Long teamId, String username, boolean isAdmin) {
+        if (isAdmin) {
+            return true;
+        }
+        if (teamId == null || username == null) {
+            return false;
+        }
+        return teamRepository.findById(teamId)
+                .map(team -> username.equals(team.getLeague().getManagerUsername()))
+                .orElse(false);
     }
 
     @Override
@@ -97,6 +118,9 @@ public class TeamServiceImpl implements TeamService {
         if (team == null) {
             return;
         }
+        favoriteTeamRepository.deleteAll(favoriteTeamRepository.findAllByTeam_Id(id));
+        favoriteTeamRepository.flush();
+
         for (Player player : team.getPlayers()) {
             player.setTeam(null);
         }

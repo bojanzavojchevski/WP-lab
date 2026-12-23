@@ -1,0 +1,14 @@
+body { max-width: 1000px; margin: 24px auto; padding: 0 16px; font-family: Arial, sans-serif; color: #222; }
+nav { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid #ccc; padding-bottom: 12px; }
+nav .account { margin-left: auto; }
+form.inline { display: inline; }
+button, input, select { font: inherit; padding: 5px 8px; }
+button { cursor: pointer; }
+table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+th, td { padding: 10px; border: 1px solid #ccc; text-align: left; }
+th { background: #eee; }
+.error { color: #a00000; }
+.success { color: #176a2f; }
+.field { margin: 12px 0; }
+.field label { display: block; margin-bottom: 4px; }
+.actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }

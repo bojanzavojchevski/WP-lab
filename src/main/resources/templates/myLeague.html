@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="utf-8">
+    <title>Моја лига</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+<h1 th:text="|Моја лига: ${league.name}|"></h1>
+<p th:text="${league.country}"></p>
+<p><a th:href="@{/teams/team-form}">Нов тим</a></p>
+<p th:if="${#lists.isEmpty(teams)}">Нема тимови во оваа лига.</p>
+<table th:unless="${#lists.isEmpty(teams)}">
+    <thead><tr><th>Team</th><th>City</th><th>Players</th><th>Fans</th><th>Actions</th></tr></thead>
+    <tbody>
+    <tr th:each="team : ${teams}">
+        <td th:text="${team.name}"></td>
+        <td th:text="${team.city}"></td>
+        <td th:text="${team.players.size()}"></td>
+        <td th:text="${fanCounts[team.id]}"></td>
+        <td class="actions">
+            <a th:href="@{/teams/team-form/{id}(id=${team.id})}">Уреди</a>
+            <a th:href="@{/players(teamId=${team.id})}">Додај играч</a>
+            <a th:href="@{/my-league/teams/{id}/fans(id=${team.id})}">Навивачи</a>
+        </td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

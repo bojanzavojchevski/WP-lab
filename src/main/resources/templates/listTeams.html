@@ -1,58 +1,91 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="utf-8">
     <title>Team Manager - Choose a Team</title>
-    <style>
-        body { width: 800px; margin: auto; font-family: Arial, sans-serif; }
-        h1 { color: #333; }
-        .error { color: red; }
-        .team-row { display: flex; align-items: center; gap: 12px; padding: 6px 0; }
-        .team-row label { flex: 1; }
-        .team-row form { margin: 0; }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-<header><h1>Welcome to the Team Manager</h1></header>
+<header th:replace="~{fragments/header :: header}"></header>
+<h1>Welcome to the Team Manager</h1>
 <main>
     <p class="error" th:if="${errorMessage != null}" th:text="${errorMessage}"></p>
     <h2>Leagues:</h2>
-    <div class="team-row" th:each="league : ${leagues}">
+    <div class="field" th:each="league : ${leagues}">
         <span th:text="${league.name}"></span>
-        <form th:action="|/leagues/delete/${league.id}|" method="POST">
-            <button type="submit">Delete</button>
+        <form sec:authorize="hasRole('ADMIN')" class="inline"
+              th:action="@{/leagues/delete/{id}(id=${league.id})}" method="POST">
+            <button type="submit">Delete league</button>
         </form>
     </div>
     <p th:if="${#lists.isEmpty(leagues)}">No leagues yet.</p>
 
-    <form th:action="|${routePrefix}/teams|" method="GET">
+    <form th:action="@{/teams}" method="GET">
         <label for="leagueFilter">Filter by league:</label>
         <select id="leagueFilter" name="leagueId">
             <option value="" th:selected="${leagueId == null}">All leagues</option>
-            <option th:each="league : ${leagues}"
-                    th:value="${league.id}" th:text="${league.name}"
+            <option th:each="league : ${leagues}" th:value="${league.id}" th:text="${league.name}"
                     th:selected="${leagueId != null and leagueId == league.id}"></option>
         </select>
         <button type="submit">Filter</button>
+        <a th:href="@{/teams}">Clear</a>
     </form>
 
-    <h2>Choose a team:</h2>
-    <p><a href="/teams/team-form">Add new team</a></p>
+    <h2>Teams</h2>
+    <p sec:authorize="hasAnyRole('ADMIN','MANAGER')">
+        <a th:href="@{/teams/team-form}">Add new team</a>
+    </p>
+    <form sec:authorize="hasAnyRole('ADMIN','MANAGER')" id="selectTeamForm"
+          th:action="@{/players}" method="GET"></form>
 
-    <form id="selectTeamForm" th:action="|${routePrefix}/players|" method="GET"></form>
-
-    <div class="team-row" th:each="team : ${teams}">
-        <label>
-            <input type="radio" name="teamId" form="selectTeamForm" th:value="${team.id}" required>
-            <span th:text="|Name: ${team.name}, City: ${team.city}, League: ${team.league.name}, Players: ${team.players.size()}|"></span>
-        </label>
-        <a th:href="|/teams/team-form/${team.id}|">Edit</a>
-        <form th:action="|/teams/delete/${team.id}|" method="POST">
-            <button type="submit">Delete</button>
-        </form>
-    </div>
+    <table>
+        <thead>
+        <tr>
+            <th sec:authorize="hasAnyRole('ADMIN','MANAGER')">Select</th>
+            <th>Name</th><th>City</th><th>League</th><th>Players</th><th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="team : ${teams}">
+            <td sec:authorize="hasAnyRole('ADMIN','MANAGER')">
+                <input sec:authorize="hasRole('ADMIN')" type="radio" name="teamId" form="selectTeamForm"
+                       th:value="${team.id}" required>
+                <th:block sec:authorize="hasRole('MANAGER')">
+                    <input th:if="${team.league.managerUsername == currentUsername}" type="radio"
+                           name="teamId" form="selectTeamForm" th:value="${team.id}" required>
+                </th:block>
+            </td>
+            <td th:text="${team.name}"></td>
+            <td th:text="${team.city}"></td>
+            <td th:text="${team.league.name}"></td>
+            <td th:text="${team.players.size()}"></td>
+            <td>
+                <div class="actions">
+                    <a th:href="@{/teamDetails(teamId=${team.id})}">Details</a>
+                    <a sec:authorize="hasRole('ADMIN')"
+                       th:href="@{/teams/team-form/{id}(id=${team.id})}">Edit</a>
+                    <th:block sec:authorize="hasRole('MANAGER')">
+                        <a th:if="${team.league.managerUsername == currentUsername}"
+                           th:href="@{/teams/team-form/{id}(id=${team.id})}">Edit</a>
+                    </th:block>
+                    <form sec:authorize="hasRole('ADMIN')" class="inline"
+                          th:action="@{/teams/delete/{id}(id=${team.id})}" method="POST">
+                        <button type="submit">Delete</button>
+                    </form>
+                    <form sec:authorize="hasRole('USER')" class="inline"
+                          th:action="@{/favorites/add}" method="POST">
+                        <input type="hidden" name="teamId" th:value="${team.id}">
+                        <button type="submit">Додај во омилени</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+        </tbody>
+    </table>
     <p th:if="${#lists.isEmpty(teams)}">No teams yet.</p>
-    <button type="submit" form="selectTeamForm" th:disabled="${#lists.isEmpty(teams)}">Submit</button>
+    <button sec:authorize="hasAnyRole('ADMIN','MANAGER')" type="submit" form="selectTeamForm"
+            th:disabled="${#lists.isEmpty(teams)}">Add player to selected team</button>
 </main>
 </body>
 </html>

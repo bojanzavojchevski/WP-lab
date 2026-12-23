@@ -34,6 +34,29 @@ public class DataHolder {
             ));
         }
 
+        // Initialize missing managers and upgrade the previous Lab 4 demo usernames.
+        // Keep all existing teams, players, favorites and custom league assignments.
+        for (League league : leagueRepository.findAll()) {
+            String manager = switch (league.getName()) {
+                case "Macedonian First League" -> "bojan.zavojchevski";
+                case "Balkan League" -> "marija.cvetanova";
+                case "European League" -> "stanko.dzeparoski";
+                default -> null;
+            };
+            String oldManager = switch (league.getName()) {
+                case "Macedonian First League" -> "marko.petrov";
+                case "Balkan League" -> "ana.stojanova";
+                case "European League" -> "stefan.nikolov";
+                default -> null;
+            };
+            String current = league.getManagerUsername();
+            if (manager != null && (current == null || current.isBlank() || current.equals(oldManager))
+                    && leagueRepository.findByManagerUsername(manager).isEmpty()) {
+                league.setManagerUsername(manager);
+                leagueRepository.save(league);
+            }
+        }
+
         if (teamRepository.count() == 0) {
             List<League> leagues = leagueRepository.findAll(Sort.by("id"));
             League first = leagues.stream().filter(l -> l.getName().equals("Macedonian First League"))

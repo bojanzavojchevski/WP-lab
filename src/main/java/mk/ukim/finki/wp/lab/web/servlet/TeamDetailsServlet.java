@@ -11,6 +11,7 @@ import mk.ukim.finki.wp.lab.service.TeamService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.context.support.SpringBeanAutowiringSupport;
 import org.thymeleaf.context.Context;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.thymeleaf.spring6.SpringTemplateEngine;
 
 import java.io.IOException;
@@ -95,10 +96,12 @@ public class TeamDetailsServlet extends HttpServlet {
         }
 
         Context context = new Context();
+        context.setVariable("currentUsername", req.getRemoteUser());
+        context.setVariable("csrf", req.getAttribute(CsrfToken.class.getName()));
         context.setVariable("team", team);
         context.setVariable("routePrefix", "/servlet");
 
         resp.setContentType("text/html;charset=UTF-8");
-        templateEngine.process("teamDetails", context, resp.getWriter());
+        templateEngine.process("servlet/teamDetails", context, resp.getWriter());
     }
 }

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title>Team Details</title>
+    <style type="text/css">
+        body {
+            width: 800px;
+            margin: auto;
+            font-family: Arial, sans-serif;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        li {
+            padding: 5px;
+            margin: 5px 0;
+            background-color: #f5f5f5;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+<nav>
+    <a href="/teams">Main teams page</a> |
+    <span th:text="|Signed in: ${currentUsername} (ADMIN)|"></span>
+    <form action="/logout" method="POST" style="display:inline">
+        <input type="hidden" th:if="${csrf != null}" th:name="${csrf.parameterName}" th:value="${csrf.token}">
+        <button type="submit">Logout</button>
+    </form>
+</nav>
+
+<header>
+    <h1 th:text="|Team: ${team.name}|">Team Name</h1>
+</header>
+
+<section>
+    <h2 th:text="|City: ${team.city}|">City</h2>
+
+    <h2 th:text="|League: ${team.league.name}|">League</h2>
+
+    <h2>Players in this team:</h2>
+
+    <ul>
+        <li th:each="player : ${team.players}"
+            th:text="|${player.firstName} ${player.lastName} (#${player.jerseyNumber}, ${player.position})|">
+        </li>
+    </ul>
+
+    <p th:if="${#lists.isEmpty(team.players)}">
+        No players yet
+    </p>
+
+    <p>
+        <a th:href="|${routePrefix}/players?teamId=${team.id}|">
+            Add another player
+        </a>
+        |
+        <a th:href="|${routePrefix}/teams|">
+            Back to teams
+        </a>
+    </p>
+</section>
+
+</body>
+</html>

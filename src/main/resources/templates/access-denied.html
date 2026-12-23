@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="utf-8">
+    <title>Одбиен пристап</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+<h1>Одбиен пристап (Access denied)</h1>
+<p>Немате дозвола за пристап до оваа страница.</p>
+<p th:if="${currentUsername != null}" th:text="|Корисник: ${currentUsername}|"></p>
+<a th:href="@{/teams}">Назад кон тимовите</a>
+</body>
+</html>

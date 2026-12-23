@@ -20,6 +20,9 @@ public class League {
     private String country;
     private String description;
 
+    @Column(unique = true)
+    private String managerUsername;
+
     @OneToMany(mappedBy = "league")
     private List<Team> teams = new ArrayList<>();
 

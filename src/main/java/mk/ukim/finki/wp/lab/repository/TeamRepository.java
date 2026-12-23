@@ -17,4 +17,7 @@ public interface TeamRepository extends JpaRepository<Team, Long> {
 
     @EntityGraph(attributePaths = {"league", "players"})
     List<Team> findAllByLeague_Id(Long leagueId);
+
+    @EntityGraph(attributePaths = {"league", "players"})
+    List<Team> findAllByLeague_ManagerUsername(String managerUsername);
 }

@@ -12,4 +12,6 @@ public interface TeamService {
     Team create(String name, String city, Long leagueId);
     Team update(Long id, String name, String city, Long leagueId);
     void deleteById(Long id);
+    boolean canEdit(Long teamId, String username, boolean isAdmin);
+    List<Team> findAllByManagerUsername(String username);
 }

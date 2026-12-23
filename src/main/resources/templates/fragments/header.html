@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<nav th:fragment="header">
+    <a th:href="@{/teams}">Teams</a>
+    <a sec:authorize="hasRole('USER')" th:href="@{/favorites}">Омилени</a>
+    <a sec:authorize="hasRole('MANAGER')" th:href="@{/my-league}">Моја лига</a>
+    <a sec:authorize="isAnonymous()" class="account" th:href="@{/login}">Најава</a>
+    <span sec:authorize="isAuthenticated()" class="account">
+        Најавен: <strong sec:authentication="name"></strong>
+        <span sec:authentication="principal.authorities"></span>
+    </span>
+    <form sec:authorize="isAuthenticated()" class="inline" th:action="@{/logout}" method="POST">
+        <button type="submit">Одјава</button>
+    </form>
+</nav>
+</body>
+</html>

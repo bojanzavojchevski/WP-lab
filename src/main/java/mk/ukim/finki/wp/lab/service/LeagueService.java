@@ -7,4 +7,5 @@ import java.util.List;
 public interface LeagueService {
     List<League> listLeagues();
     void deleteById(Long id);
+    League findByManagerUsername(String username);
 }

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="utf-8">
+    <title>Најава</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+<h1>Најава</h1>
+<p class="error" th:if="${param.error != null}">Погрешно корисничко име или лозинка.</p>
+<p class="success" th:if="${param.logout != null}">Успешно се одјавивте.</p>
+<form th:action="@{/login}" method="POST">
+    <div class="field">
+        <label for="username">Корисничко име</label>
+        <input type="text" id="username" name="username" autocomplete="username" required>
+    </div>
+    <div class="field">
+        <label for="password">Лозинка</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required>
+    </div>
+    <button type="submit">Најава</button>
+</form>
+</body>
+</html>

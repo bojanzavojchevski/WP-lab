@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="utf-8">
+    <title>Навивачи</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header th:replace="~{fragments/header :: header}"></header>
+<h1 th:text="|Навивачи: ${team.name}|"></h1>
+<p th:if="${#lists.isEmpty(fans)}">Тимот нема навивачи.</p>
+<ul><li th:each="favorite : ${fans}" th:text="${favorite.username}"></li></ul>
+<a th:href="@{/my-league}">Назад кон мојата лига</a>
+</body>
+</html>

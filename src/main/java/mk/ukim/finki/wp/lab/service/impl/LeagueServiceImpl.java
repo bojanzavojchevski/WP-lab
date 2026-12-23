@@ -25,6 +25,12 @@ public class LeagueServiceImpl implements LeagueService {
     }
 
     @Override
+    public League findByManagerUsername(String username) {
+        return leagueRepository.findByManagerUsername(username)
+                .orElseThrow(() -> new org.springframework.security.access.AccessDeniedException("No league assigned"));
+    }
+
+    @Override
     @Transactional
     public void deleteById(Long id) {
         if (!leagueRepository.existsById(id)) {

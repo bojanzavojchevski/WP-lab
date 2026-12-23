@@ -1,103 +1,31 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
-  <meta charset="utf-8">
-  <title>Add Player to Team</title>
-  <style type="text/css">
-    body {
-      width: 800px;
-      margin: auto;
-      font-family: Arial, sans-serif;
-    }
-
-    table {
-      width: 100%;
-      margin-top: 20px;
-      border-collapse: collapse;
-    }
-
-    table, td, th {
-      border: 1px solid black;
-      padding: 10px;
-    }
-
-    section {
-      float: left;
-      margin: 0 1.5%;
-      width: 63%;
-    }
-
-    aside {
-      float: right;
-      margin: 0 1.5%;
-      width: 30%;
-    }
-
-    .error {
-      color: red;
-    }
-  </style>
+    <meta charset="utf-8">
+    <title>Add Player to Team</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
-
-<header>
-  <h1>Select the Player to add to the Team</h1>
-</header>
-
-<p class="error"
-   th:if="${errorMessage != null}"
-   th:text="${errorMessage}">
+<header th:replace="~{fragments/header :: header}"></header>
+<h1>Select the Player to add to the Team</h1>
+<p class="error" th:if="${errorMessage != null}" th:text="${errorMessage}"></p>
+<p th:text="|${team.name} — ${team.city} — ${team.league.name}|"></p>
+<p>
+    <a th:if="${!availableOnly}" th:href="@{/players(teamId=${team.id},availableOnly=true)}">Show available players only</a>
+    <a th:if="${availableOnly}" th:href="@{/players(teamId=${team.id},availableOnly=false)}">Show all players</a>
 </p>
-
-<section>
-  <h2>Select player:</h2>
-
-  <p>
-    <a th:if="${!availableOnly}" th:href="|${routePrefix}/players?teamId=${team.id}&amp;availableOnly=true|">Show available players only</a>
-    <a th:if="${availableOnly}" th:href="|${routePrefix}/players?teamId=${team.id}&amp;availableOnly=false|">Show all players</a>
-  </p>
-  <form th:action="|${routePrefix}/teamDetails|" method="POST">
-
-    <input type="hidden"
-           name="teamId"
-           th:value="${team.id}">
-
-    <label th:each="player : ${players}">
-      <input type="radio"
-             name="playerId"
-             th:value="${player.playerId}">
-
-      <span th:text="|${player.firstName} ${player.lastName} (#${player.jerseyNumber}, ${player.position})|"></span>
-      <br/>
-    </label>
-
+<form th:action="@{/teamDetails}" method="POST">
+    <input type="hidden" name="teamId" th:value="${team.id}">
+    <div th:each="player : ${players}">
+        <label>
+            <input type="radio" name="playerId" th:value="${player.playerId}">
+            <span th:text="|${player.firstName} ${player.lastName} (#${player.jerseyNumber}, ${player.position})|"></span>
+        </label>
+    </div>
     <p th:if="${#lists.isEmpty(players)}">No available players.</p>
-    <br/>
-    <input type="submit" value="Add player">
-  </form>
-</section>
-
-<aside>
-  <table>
-    <tr>
-      <td><b>Team ID</b></td>
-      <td th:text="${team.id}"></td>
-    </tr>
-    <tr>
-      <td><b>Team Name</b></td>
-      <td th:text="${team.name}"></td>
-    </tr>
-    <tr>
-      <td><b>City</b></td>
-      <td th:text="${team.city}"></td>
-    </tr>
-    <tr>
-      <td><b>League</b></td>
-      <td th:text="${team.league.name}"></td>
-    </tr>
-  </table>
-</aside>
-
-<p style="clear: both;"><a th:href="|${routePrefix}/teams|">Back to teams</a></p>
+    <button type="submit">Add player</button>
+</form>
+<p><a th:href="@{/teams}">Back to teams</a></p>
 </body>
 </html>
